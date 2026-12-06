@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Profile & Coding Journey | Internal Cuisine Vibes</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful rounded headings) & Nunito (clean rounded body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for sweet bakery sound chimes (optional toggleable audio feedback) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        vanilla: '#FFFDF7',
+                        cream: '#FFF5E8',
+                        strawberry: '#FF6B9D',
+                        strawberryLight: '#FFE4EE',
+                        chocolate: '#4A2C2A',
+                        cocoa: '#6E4743',
+                        goldSprinkle: '#F5B841',
+                        mint: '#7ED9B8',
+                        blueberry: '#7A9EFF'
+                    },
+                    boxShadow: {
+                        'bakery': '0 10px 25px -5px rgba(74, 44, 42, 0.08), 0 8px 10px -6px rgba(255, 107, 157, 0.12)',
+                        'bakery-hover': '0 20px 30px -10px rgba(255, 107, 157, 0.25), 0 8px 15px -6px rgba(74, 44, 42, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF7;
+            color: #4A2C2A;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Subtle polka-dot sprinkle background pattern */
+        .sprinkle-bg {
+            background-image: 
+                radial-gradient(#FF6B9D 1.5px, transparent 1.5px),
+                radial-gradient(#F5B841 1.5px, transparent 1.5px),
+                radial-gradient(#7ED9B8 1.5px, transparent 1.5px);
+            background-size: 60px 60px;
+            background-position: 0 0, 20px 25px, 40px 10px;
+        }
+
+        /* Floating dessert & code animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(6deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(12px) rotate(-6deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(255, 107, 157, 0); }
+        }
+
+        .animate-float-slow {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        .animate-float-reverse {
+            animation: floatReverse 6s ease-in-out infinite;
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Frosting scalloped border effect */
+        .frosting-divider {
+            background: radial-gradient(circle at 20px 0, transparent 20px, #FFE4EE 21px);
+            background-size: 40px 25px;
+            height: 25px;
+        }
+
+        /* Confetti canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF5E8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF6B9D;
+            border-radius: 9999px;
+            border: 2px solid #FFF5E8;
+        }
+    </style>
+</head>
+<body class="font-sans sprinkle-bg relative selection:bg-strawberry selection:text-white">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification Box (Replaces alert) -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-chocolate text-vanilla px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border-2 border-goldSprinkle">
+            <span id="toast-emoji" class="text-2xl">🍰</span>
+            <div>
+                <p id="toast-title" class="font-display font-semibold text-sm text-goldSprinkle">Sweet Update!</p>
+                <p id="toast-msg" class="text-xs text-vanilla/90">Sprinkles added!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Decorative Bakery & Code Elements (Background) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-60 select-none" aria-hidden="true">
+        <div class="absolute top-16 left-[5%] text-4xl animate-float-slow">🧁</div>
+        <div class="absolute top-40 right-[8%] text-4xl animate-float-reverse">🍰</div>
+        <div class="absolute top-[45%] left-[3%] text-3xl animate-float-reverse font-display font-bold text-strawberry/50">&lt;/&gt;</div>
+        <div class="absolute top-[60%] right-[4%] text-4xl animate-float-slow">🍩</div>
+        <div class="absolute bottom-24 left-[8%] text-3xl animate-float-slow">🍪</div>
+        <div class="absolute bottom-36 right-[10%] text-3xl animate-float-reverse font-display font-bold text-goldSprinkle/70">{ }</div>
+        <div class="absolute top-[22%] left-[15%] text-2xl animate-float-slow">🍓</div>
+        <div class="absolute top-[75%] left-[18%] text-3xl animate-float-reverse">🐢</div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-vanilla/90 backdrop-blur-md border-b-2 border-strawberryLight px-4 sm:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Badge -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-strawberry to-pink-400 flex items-center justify-center text-white text-xl shadow-md group-hover:scale-110 transition-transform">
+                    🎂
+                </div>
+                <div>
+                    <span class="font-display font-bold text-lg sm:text-xl text-chocolate tracking-tight block leading-none">
+                        Internal Cuisine
+                    </span>
+                    <span class="text-xs font-bold text-strawberry uppercase tracking-wider">Creator Edition</span>
+                </div>
+            </a>
+
+            <!-- Nav Links -->
+            <div class="hidden md:flex items-center gap-6 font-display font-medium text-cocoa">
+                <a href="#recipe-timeline" class="hover:text-strawberry transition-colors">My Coding Recipe</a>
+                <a href="#internal-cuisine" class="hover:text-strawberry transition-colors">Internal Cuisine App</a>
+                <a href="#cake-studio" class="hover:text-strawberry transition-colors">Cake Studio</a>
+                <a href="#gratitude" class="hover:text-strawberry transition-colors">Gratitude</a>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-cream hover:bg-strawberryLight text-chocolate border border-strawberry/20 transition-all text-sm font-bold flex items-center gap-1.5" title="Toggle Bakery Chimes">
+                    <span id="sound-icon">🔔</span>
+                    <span class="hidden sm:inline text-xs">Chimes: On</span>
+                </button>
+                <button onclick="triggerConfetti('🎉', 'Sweet Celebration!', 'Sprinkling extra joy across the bakery!')" class="px-4 py-2.5 rounded-xl bg-strawberry hover:bg-pink-500 text-white font-display font-semibold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>✨</span>
+                    <span>Sprinkle Joy</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-20">
+
+        <!-- 1. HERO HEADER SECTION -->
+        <section class="bg-white/95 rounded-[2.5rem] p-6 sm:p-10 lg:p-12 shadow-bakery border-4 border-strawberryLight relative overflow-hidden">
+            <!-- Decorative corner frosting blobs -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-strawberryLight rounded-full opacity-60 pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-52 h-52 bg-cream rounded-full opacity-80 pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Left Column: Intro & Story -->
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <!-- Badge -->
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-strawberryLight text-strawberry font-display font-semibold text-sm border border-strawberry/30 shadow-sm">
+                        <span>🍰</span>
+                        <span>Inspired by Internal Cuisine</span>
+                        <span>•</span>
+                        <span>Creator Profile</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[3.25rem] text-chocolate leading-tight">
+                        Baking Sweet Ideas with <span class="text-strawberry underline decoration-goldSprinkle decoration-wavy decoration-4 underline-offset-4">Code & Creativity!</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-cocoa leading-relaxed font-medium">
+                        Welcome to my creator profile! Just like baking a delicious multi-layered cake in <strong>Internal Cuisine</strong>, my coding journey started with one fun step at a time—from drawing with a little turtle to building full interactive web apps. Every line of code is an ingredient, and I am so excited to share my story with you!
+                    </p>
+
+                    <!-- Quick Skill Pills -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
+                        <span class="px-3 py-1 rounded-full bg-cream text-chocolate text-xs font-extrabold border border-goldSprinkle/40">🐢 Turbo Warp</span>
+                        <span class="px-3 py-1 rounded-full bg-cream text-chocolate text-xs font-extrabold border border-strawberry/30">🧱 HTML</span>
+                        <span class="px-3 py-1 rounded-full bg-cream text-chocolate text-xs font-extrabold border border-blueberry/40">🎨 CSS</span>
+                        <span class="px-3 py-1 rounded-full bg-cream text-chocolate text-xs font-extrabold border border-goldSprinkle/60">⚡ JavaScript</span>
+                        <span class="px-3 py-1 rounded-full bg-cream text-chocolate text-xs font-extrabold border border-mint/60">🚀 App Creator</span>
+                    </div>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-3">
+                        <a href="#recipe-timeline" class="px-6 py-3.5 rounded-2xl bg-chocolate hover:bg-cocoa text-vanilla font-display font-semibold text-base shadow-md hover:shadow-xl transition-all flex items-center gap-2">
+                            <span>📖</span>
+                            <span>Explore My Coding Recipe</span>
+                        </a>
+                        <a href="#internal-cuisine" class="px-6 py-3.5 rounded-2xl bg-strawberryLight hover:bg-pink-200 text-strawberry font-display font-bold text-base border-2 border-strawberry/30 transition-all flex items-center gap-2">
+                            <span>🎂</span>
+                            <span>See Internal Cuisine</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Cute Illustrated Cake Mascot Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="bg-gradient-to-b from-cream to-strawberryLight/60 p-6 sm:p-8 rounded-[2rem] border-2 border-dashed border-strawberry/40 w-full max-w-sm text-center relative shadow-inner">
+                        <!-- Floating mini badges -->
+                        <div class="absolute -top-4 -left-3 bg-white px-3 py-1.5 rounded-2xl shadow-md border border-goldSprinkle text-xs font-display font-bold text-chocolate rotate-[-6deg]">
+                            100% Passion ✨
+                        </div>
+                        <div class="absolute -bottom-3 -right-3 bg-white px-3 py-1.5 rounded-2xl shadow-md border border-strawberry text-xs font-display font-bold text-strawberry rotate-[5deg]">
+                            Code + Cakes 🍓
+                        </div>
+
+                        <!-- Custom SVG Tiered Cake Illustration -->
+                        <div class="w-48 h-48 mx-auto my-2 flex items-center justify-center animate-float-slow cursor-pointer" onclick="bakeHeroCake()" title="Click to add a cherry on top!">
+                            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                                <!-- Cake Plate -->
+                                <ellipse cx="100" cy="175" rx="82" ry="14" fill="#E8D8C8"/>
+                                <ellipse cx="100" cy="171" rx="76" ry="11" fill="#FFFFFF"/>
+                                <!-- Bottom Cake Layer (Chocolate) -->
+                                <rect x="38" y="122" width="124" height="46" rx="12" fill="#6E4743"/>
+                                <!-- Bottom Frosting Drips (Strawberry) -->
+                                <path d="M38 128 Q38 118 50 118 L150 118 Q162 118 162 128 L162 138 Q154 146 146 136 Q138 126 130 139 Q122 150 114 136 Q106 125 98 140 Q90 152 82 136 Q74 125 66 138 Q58 148 50 136 Q42 126 38 136 Z" fill="#FF8FB3"/>
+                                <!-- Top Cake Layer (Vanilla) -->
+                                <rect x="56" y="80" width="88" height="40" rx="10" fill="#FFE8C2"/>
+                                <!-- Top Frosting Drips (Creamy Pink) -->
+                                <path d="M56 86 Q56 76 68 76 L132 76 Q144 76 144 86 L144 95 Q136 102 128 93 Q120 84 112 96 Q104 105 96 93 Q88 83 80 95 Q72 103 64 92 Q58 86 56 94 Z" fill="#FF6B9D"/>
+                                <!-- Cute Kawaii Face on Bottom Layer -->
+                                <circle cx="82" cy="152" r="4" fill="#FFFDF7"/>
+                                <circle cx="118" cy="152" r="4" fill="#FFFDF7"/>
+                                <path d="M94 154 Q100 161 106 154" stroke="#FFFDF7" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                <ellipse cx="73" cy="156" rx="5" ry="3" fill="#FF6B9D" opacity="0.7"/>
+                                <ellipse cx="127" cy="156" rx="5" ry="3" fill="#FF6B9D" opacity="0.7"/>
+                                <!-- Sprinkles -->
+                                <rect x="72" y="82" width="7" height="3" rx="1.5" fill="#F5B841" transform="rotate(25 72 82)"/>
+                                <rect x="102" y="81" width="7" height="3" rx="1.5" fill="#7ED9B8" transform="rotate(-20 102 81)"/>
+                                <rect x="124" y="83" width="7" height="3" rx="1.5" fill="#FFFDF7" transform="rotate(40 124 83)"/>
+                                <!-- Candle & Flame -->
+                                <rect x="96" y="48" width="8" height="28" rx="3" fill="#7A9EFF"/>
+                                <path d="M96 55 L104 59 M96 63 L104 67" stroke="#FFFFFF" stroke-width="2"/>
+                                <path d="M100 28 Q107 38 100 45 Q93 38 100 28 Z" fill="#F5B841"/>
+                                <path d="M100 33 Q103 39 100 43 Q97 39 100 33 Z" fill="#FFFDF7"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="font-display font-bold text-xl text-chocolate">Fresh Out of the Code Oven!</h2>
+                        <p class="text-xs text-cocoa mt-1 mb-3">Tap the cake or button below to bake a batch of celebration sprinkles!</p>
+                        <button onclick="bakeHeroCake()" class="w-full py-2.5 px-4 rounded-xl bg-goldSprinkle hover:bg-amber-400 text-chocolate font-display font-bold text-sm shadow-sm active:scale-95 transition-all cursor-pointer">
+                            🧁 Bake a Fresh Cake (+1 Joy)
+                        </button>
+                        <p class="text-xs font-bold text-strawberry mt-2">Cakes Baked Today: <span id="cakes-baked-count">1</span> 🍰</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INTERACTIVE CODING TIMELINE ('MY RECIPE FOR CODING') -->
+        <section id="recipe-timeline" class="space-y-8 scroll-mt-24">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-cream border border-goldSprinkle/50 text-chocolate font-display font-semibold text-xs uppercase tracking-wider">
+                    Step-by-Step Progression
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-chocolate">
+                    My Recipe for Coding 🥣
+                </h2>
+                <p class="text-cocoa text-sm sm:text-base">
+                    Click on any ingredient card below to taste the story of how I leveled up step by step!
+                </p>
+            </div>
+
+            <!-- Interactive Milestone Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="milestone-grid">
+                <!-- Cards are rendered and made interactive by JavaScript -->
+            </div>
+
+            <!-- Active Milestone Spotlight Panel -->
+            <div id="milestone-spotlight" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-strawberry/30 shadow-bakery transition-all">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-cream pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="spot-icon" class="w-14 h-14 rounded-2xl bg-strawberryLight flex items-center justify-center text-3xl shadow-inner">
+                            🐢
+                        </div>
+                        <div>
+                            <span id="spot-step" class="text-xs font-extrabold uppercase tracking-wider text-strawberry">Ingredient #1 • Where It All Began</span>
+                            <h3 id="spot-title" class="font-display font-bold text-2xl text-chocolate">Kids Code World & Turbo Warp</h3>
+                        </div>
+                    </div>
+                    <span id="spot-badge" class="px-4 py-1.5 rounded-full bg-cream text-chocolate font-display font-semibold text-xs border border-goldSprinkle">
+                        First Spark of Fun ✨
+                    </span>
+                </div>
+                <p id="spot-desc" class="text-cocoa leading-relaxed text-base mb-4">
+                    This is where my coding adventure started! Using <strong>Turbo Warp</strong>, I got to guide objects to spin and dance,then I made patterns, and cool designs. It was super fun, and I loved seeing how instructions turned into actions on the screen. Gradually, I practiced more and got better and better!
+                </p>
+                <div class="bg-cream/80 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-chocolate/10">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">💡</span>
+                        <p id="spot-takeaway" class="text-sm font-bold text-chocolate">Bakery Analogy: Measuring out the very first cup of flour and discovering how fun baking can be!</p>
+                    </div>
+                    <button onclick="nextMilestone()" class="px-4 py-2 rounded-xl bg-strawberry text-white font-display font-semibold text-xs hover:bg-pink-500 transition-colors shrink-0 cursor-pointer">
+                        Next Ingredient →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FEATURED CREATION: INTERNAL CUISINE SHOWCASE -->
+        <section id="internal-cuisine" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-strawberryLight via-cream to-vanilla rounded-[2.5rem] p-6 sm:p-10 lg:p-12 border-4 border-white shadow-bakery relative overflow-hidden">
+                <!-- Header Row -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-strawberry font-display font-bold text-xs shadow-sm">
+                            <span>⭐</span>
+                            <span>FEATURED CREATION</span>
+                        </div>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-chocolate">
+                            Internal Cuisine 🎂🍰
+                        </h2>
+                        <p class="text-cocoa text-base leading-relaxed">
+                            One of the creations I'm proudest of! <strong>Internal Cuisine</strong> is a sweet cake and dessert app packed with delicious cakes, pastries, and mouth-watering treats. You can search for it online or jump straight to it using the link button below!
+                        </p>
+                    </div>
+
+                    <!-- Customizable Link Box -->
+                    <div class="bg-white p-4 rounded-3xl shadow-md border-2 border-strawberry/20 flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0 min-w-[260px]">
+                        <a id="ic-visit-link" href="https://www.google.com/search?q=Internal+Cuisine+cakes" target="_blank" rel="noopener noreferrer" onclick="playChime('C5')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-strawberry to-pink-500 hover:from-pink-500 hover:to-strawberry text-white font-display font-bold text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 animate-pulse-glow">
+                            <span>🔗</span>
+                            <span>Visit Internal Cuisine</span>
+                        </a>
+                        <button onclick="toggleLinkEditor()" class="px-4 py-2 rounded-xl bg-cream hover:bg-goldSprinkle/30 text-chocolate font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>✏️</span>
+                            <span>Customize App URL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collapsible URL Customizer Drawer -->
+                <div id="url-editor-drawer" class="hidden mb-8 bg-white p-5 rounded-2xl border-2 border-dashed border-goldSprinkle shadow-inner">
+                    <label for="custom-ic-url" class="block font-display font-bold text-sm text-chocolate mb-1">
+                        Paste your exact Internal Cuisine link below:
+                    </label>
+                    <p class="text-xs text-cocoa mb-3">
+                        Whether it's hosted on BuzzFeed, your app platform, or a custom web link, paste it here so visitors go straight to your app!
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="custom-ic-url" placeholder="https://your-internal-cuisine-link.com" class="flex-1 px-4 py-2.5 rounded-xl bg-vanilla border-2 border-strawberry/30 focus:border-strawberry focus:outline-none text-sm font-semibold text-chocolate">
+                        <button onclick="saveCustomUrl()" class="px-5 py-2.5 rounded-xl bg-chocolate hover:bg-cocoa text-vanilla font-display font-bold text-sm transition-colors cursor-pointer">
+                            Save Link 🍰
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Cake Menu Showcase Cards -->
+                <div class="space-y-3">
+                    <h3 class="font-display font-bold text-lg text-chocolate flex items-center gap-2">
+                        <span>Menu Highlights Inside Internal Cuisine</span>
+                        <span class="text-xs font-sans font-normal text-cocoa">(Tap a dessert to taste-test!)</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- Cake Card 1 -->
+                        <div onclick="tasteDessert('Strawberry Dream Cake', 'Sweet vanilla sponge layered with fresh whipped cream and glazed strawberries!', '🍰')" class="bg-white rounded-3xl p-5 shadow-sm hover:shadow-bakery-hover border-2 border-transparent hover:border-strawberry transition-all cursor-pointer group flex flex-col justify-between">
+                            <div>
+                                <div class="w-full h-32 rounded-2xl bg-strawberryLight/70 flex items-center justify-center text-6xl mb-4 group-hover:scale-105 transition-transform">
+                                    🍰
+                                </div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold text-strawberry uppercase">Signature</span>
+                                    <span class="text-xs font-bold text-goldSprinkle">★★★★★</span>
+                                </div>
+                                <h4 class="font-display font-bold text-lg text-chocolate">Strawberry Dream Cake</h4>
+                                <p class="text-xs text-cocoa mt-1">Fluffy berry sponge topped with silky pink frosting & fresh berries.</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-cream flex items-center justify-between text-xs font-bold text-strawberry">
+                                <span>Tap to Taste</span>
+                                <span>🍓 →</span>
+                            </div>
+                        </div>
+
+                        <!-- Cake Card 2 -->
+                        <div onclick="tasteDessert('Rich Chocolate Velvet', 'Deep cocoa layers with glossy chocolate ganache and gold sprinkles!', '🍫')" class="bg-white rounded-3xl p-5 shadow-sm hover:shadow-bakery-hover border-2 border-transparent hover:border-chocolate transition-all cursor-pointer group flex flex-col justify-between">
+                            <div>
+                                <div class="w-full h-32 rounded-2xl bg-amber-100/70 flex items-center justify-center text-6xl mb-4 group-hover:scale-105 transition-transform">
+                                    🎂
+                                </div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold text-cocoa uppercase">Classic</span>
+                                    <span class="text-xs font-bold text-goldSprinkle">★★★★★</span>
+                                </div>
+                                <h4 class="font-display font-bold text-lg text-chocolate">Chocolate Velvet Torte</h4>
+                                <p class="text-xs text-cocoa mt-1">Decadent cocoa sponge glazed with warm fudge and golden stars.</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-cream flex items-center justify-between text-xs font-bold text-chocolate">
+                                <span>Tap to Taste</span>
+                                <span>🍫 →</span>
+                            </div>
+                        </div>
+
+                        <!-- Cake Card 3 -->
+                        <div onclick="tasteDessert('Swirl Frosted Cupcake', 'Bite-sized vanilla clouds crowned with rainbow sugar sprinkles!', '🧁')" class="bg-white rounded-3xl p-5 shadow-sm hover:shadow-bakery-hover border-2 border-transparent hover:border-goldSprinkle transition-all cursor-pointer group flex flex-col justify-between">
+                            <div>
+                                <div class="w-full h-32 rounded-2xl bg-yellow-100/70 flex items-center justify-center text-6xl mb-4 group-hover:scale-105 transition-transform">
+                                    🧁
+                                </div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold text-amber-600 uppercase">Fan Favorite</span>
+                                    <span class="text-xs font-bold text-goldSprinkle">★★★★★</span>
+                                </div>
+                                <h4 class="font-display font-bold text-lg text-chocolate">Sprinkle Cloud Cupcake</h4>
+                                <p class="text-xs text-cocoa mt-1">Sweet buttercream swirl loaded with crunchy pastel sprinkles.</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-cream flex items-center justify-between text-xs font-bold text-amber-600">
+                                <span>Tap to Taste</span>
+                                <span>✨ →</span>
+                            </div>
+                        </div>
+
+                        <!-- Cake Card 4 -->
+                        <div onclick="tasteDessert('Pastel Macaron Trio', 'Crisp almond shells filled with raspberry, lemon, and pistachio cream!', ' macarons')" class="bg-white rounded-3xl p-5 shadow-sm hover:shadow-bakery-hover border-2 border-transparent hover:border-mint transition-all cursor-pointer group flex flex-col justify-between">
+                            <div>
+                                <div class="w-full h-32 rounded-2xl bg-emerald-100/60 flex items-center justify-center text-6xl mb-4 group-hover:scale-105 transition-transform">
+                                    🍩
+                                </div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold text-emerald-600 uppercase">Sweet Treat</span>
+                                    <span class="text-xs font-bold text-goldSprinkle">★★★★★</span>
+                                </div>
+                                <h4 class="font-display font-bold text-lg text-chocolate">Glazed Pastel Ring</h4>
+                                <p class="text-xs text-cocoa mt-1">Soft bakery donut dipped in strawberry icing and sweet confetti.</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-cream flex items-center justify-between text-xs font-bold text-emerald-600">
+                                <span>Tap to Taste</span>
+                                <span>🍬 →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INTERACTIVE MINI-WIDGET: DECORATE YOUR OWN CODE CAKE -->
+        <section id="cake-studio" class="scroll-mt-24">
+            <div class="bg-white rounded-[2.5rem] p-6 sm:p-10 border-4 border-cream shadow-bakery">
+                <div class="text-center max-w-xl mx-auto mb-8">
+                    <span class="inline-block px-3 py-1 rounded-full bg-strawberryLight text-strawberry font-display font-bold text-xs uppercase mb-2">
+                        Interactive Mini-Studio
+                    </span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-chocolate">
+                        Decorate an Internal Cuisine Cake! 🎨🎂
+                    </h2>
+                    <p class="text-sm text-cocoa mt-1">
+                        Just like combining HTML, CSS, and JavaScript, mix & match flavors, frosting, and toppings to design your own custom dessert!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Live Cake Preview Canvas -->
+                    <div class="lg:col-span-6 bg-cream/70 rounded-3xl p-6 flex flex-col items-center justify-center border-2 border-dashed border-goldSprinkle/60 min-h-[280px]">
+                        <svg id="custom-cake-svg" viewBox="0 0 220 200" class="w-56 h-52 drop-shadow-md transition-all duration-300">
+                            <!-- Plate -->
+                            <ellipse cx="110" cy="178" rx="85" ry="13" fill="#E5D4C0"/>
+                            <ellipse cx="110" cy="174" rx="78" ry="10" fill="#FFFFFF"/>
+                            <!-- Cake Base Sponge -->
+                            <rect id="cake-sponge-rect" x="45" y="102" width="130" height="70" rx="14" fill="#FFE4B5"/>
+                            <!-- Middle Filling Stripe -->
+                            <rect x="45" y="133" width="130" height="8" fill="#FFFFFF" opacity="0.75"/>
+                            <!-- Frosting Layer -->
+                            <path id="cake-frosting-path" d="M45 110 Q45 96 60 96 L160 96 Q175 96 175 110 L175 124 Q166 134 157 121 Q148 109 139 124 Q130 137 121 121 Q112 108 103 125 Q94 139 85 121 Q76 108 67 123 Q58 135 49 121 Q45 116 45 122 Z" fill="#FF6B9D"/>
+                            <!-- Toppings Group (Dynamically Updated) -->
+                            <g id="cake-toppings-group"></g>
+                        </svg>
+                        <p id="custom-cake-label" class="font-display font-bold text-base text-chocolate mt-2 text-center">
+                            Vanilla Sponge + Strawberry Frosting + Gold Sprinkles
+                        </p>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <!-- Sponge Flavor (HTML Structure) -->
+                        <div>
+                            <label class="block font-display font-bold text-sm text-chocolate mb-2">
+                                1. Choose Cake Base <span class="text-xs font-sans font-normal text-cocoa">(The HTML Foundation)</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button onclick="setCakeBase('#FFE4B5', 'Vanilla Sponge')" class="py-2.5 px-3 rounded-xl bg-amber-100 hover:ring-2 ring-chocolate font-bold text-xs text-chocolate transition-all cursor-pointer">
+                                    🍦 Vanilla
+                                </button>
+                                <button onclick="setCakeBase('#6E4743', 'Chocolate Fudge')" class="py-2.5 px-3 rounded-xl bg-amber-900 text-white hover:ring-2 ring-strawberry font-bold text-xs transition-all cursor-pointer">
+                                    🍫 Chocolate
+                                </button>
+                                <button onclick="setCakeBase('#FFC2D6', 'Berry Velvet')" class="py-2.5 px-3 rounded-xl bg-pink-200 hover:ring-2 ring-strawberry font-bold text-xs text-chocolate transition-all cursor-pointer">
+                                    🍓 Strawberry
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Frosting Color (CSS Styling) -->
+                        <div>
+                            <label class="block font-display font-bold text-sm text-chocolate mb-2">
+                                2. Choose Frosting <span class="text-xs font-sans font-normal text-cocoa">(The CSS Styling)</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button onclick="setCakeFrosting('#FF6B9D', 'Strawberry Frosting')" class="py-2.5 px-3 rounded-xl bg-strawberry text-white hover:opacity-90 font-bold text-xs transition-all cursor-pointer">
+                                    🌸 Pink Berry
+                                </button>
+                                <button onclick="setCakeFrosting('#7ED9B8', 'Mint Cream')" class="py-2.5 px-3 rounded-xl bg-mint text-chocolate hover:opacity-90 font-bold text-xs transition-all cursor-pointer">
+                                    🌿 Sweet Mint
+                                </button>
+                                <button onclick="setCakeFrosting('#FFFDF7', 'Whipped Vanilla')" class="py-2.5 px-3 rounded-xl bg-cream border border-chocolate/20 text-chocolate hover:bg-white font-bold text-xs transition-all cursor-pointer">
+                                    ☁️ Whipped Cream
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Toppings (JavaScript Magic) -->
+                        <div>
+                            <label class="block font-display font-bold text-sm text-chocolate mb-2">
+                                3. Add Toppings <span class="text-xs font-sans font-normal text-cocoa">(The JavaScript Sparkle)</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button onclick="setCakeTopping('sprinkles', 'Gold Sprinkles')" class="py-2.5 px-3 rounded-xl bg-cream hover:bg-goldSprinkle/30 border border-goldSprinkle font-bold text-xs text-chocolate transition-all cursor-pointer">
+                                    ✨ Sprinkles
+                                </button>
+                                <button onclick="setCakeTopping('berries', 'Fresh Strawberries')" class="py-2.5 px-3 rounded-xl bg-cream hover:bg-strawberryLight border border-strawberry/40 font-bold text-xs text-chocolate transition-all cursor-pointer">
+                                    🍓 Strawberries
+                                </button>
+                                <button onclick="setCakeTopping('candles', 'Celebration Candles')" class="py-2.5 px-3 rounded-xl bg-cream hover:bg-blue-100 border border-blueberry/40 font-bold text-xs text-chocolate transition-all cursor-pointer">
+                                    🕯️ Candles
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="serveCustomCake()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-chocolate to-cocoa hover:from-strawberry hover:to-pink-500 text-white font-display font-bold text-base shadow-md transition-all cursor-pointer">
+                            🍽️ Serve This Creation & Celebrate!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GRATITUDE & REFLECTION SECTION -->
+        <section id="gratitude" class="scroll-mt-24">
+            <div class="bg-chocolate text-vanilla rounded-[2.5rem] p-8 sm:p-12 shadow-bakery relative overflow-hidden">
+                <!-- Decorative background icons -->
+                <div class="absolute top-6 right-8 text-5xl opacity-20 select-none">💖</div>
+                <div class="absolute bottom-6 left-8 text-5xl opacity-20 select-none">🎂</div>
+
+                <div class="max-w-3xl mx-auto text-center space-y-5 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-goldSprinkle font-display font-semibold text-xs uppercase tracking-wider border border-goldSprinkle/30">
+                        <span>💛</span>
+                        <span>Heartfelt Reflection</span>
+                    </div>
+
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">
+                        So Grateful for This Amazing Opportunity!
+                    </h2>
+
+                    <p class="text-base sm:text-lg text-vanilla/90 leading-relaxed">
+                        Looking back from my very first steps in <strong>Kids Code World</strong> and <strong>Turbo Warp</strong>, to discovering how amazing <strong>HTML</strong>, <strong>CSS</strong>, and <strong>JavaScript</strong> are, and then bringing ideas to life in <strong>Code Vibe Coding</strong> and <strong>App Creator</strong>—I am genuinely so happy and thankful for the opportunity to learn, build, and create all these things.
+                    </p>
+
+                    <p class="text-sm sm:text-base text-strawberryLight font-medium">
+                        Having the chance to turn imagination into real apps like <em>Internal Cuisine</em> is truly a blessing, and this is only the beginning of what I'll bake up next!
+                    </p>
+
+                    <div class="pt-4 flex flex-wrap justify-center gap-3">
+                        <button onclick="triggerConfetti('💖', 'Thank You for Visiting!', 'Sending sweet gratitude and good vibes your way!')" class="px-6 py-3 rounded-2xl bg-goldSprinkle hover:bg-amber-400 text-chocolate font-display font-bold text-sm shadow-lg transition-all active:scale-95 cursor-pointer">
+                            ✨ Send High-Five & Sprinkles
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t-2 border-strawberryLight bg-white/80 py-8 px-4 text-center relative z-10">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <p class="font-display font-bold text-chocolate text-base">
+                Crafted with 🍰, 💻, and lots of passion • Inspired by <span class="text-strawberry">Internal Cuisine</span>
+            </p>
+            <p class="text-xs text-cocoa">
+                From Turbo Warp to App Creator — Every great app starts with a single line of code.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+        // --- 1. CODING TIMELINE DATA ---
+        const milestones = [
+            {
+                id: 0,
+                step: "Ingredient #1",
+                title: "Kids Code World & Turbo World",
+                shortTag: "Where the Fun Began",
+                icon: "🐢",
+                accentBg: "bg-emerald-100",
+                accentText: "text-emerald-700",
+                borderClass: "border-emerald-300",
+                summary: "Started my coding adventure with Turbo Warp—it was super fun and I can still remeber stressing about my first homework",
+                fullStory: "This is where my coding adventure started! Using Turbo Warp, I got to start making objects move and spin,then I made patterns, and cool designs. It was really fun, and I loved seeing how commands turned into action on the screen. Gradually, I practiced more and got better and better!",
+                analogy: "Bakery Analogy: Measuring out the very first cup of flour and discovering how fun baking can be!"
+            },
+            {
+                id: 1,
+                step: "Ingredient #2",
+                title: "HTML",
+                shortTag: "Structure & Foundation",
+                icon: "🧱",
+                accentBg: "bg-orange-100",
+                accentText: "text-orange-700",
+                borderClass: "border-orange-300",
+                summary: "Discovered HTML and thought it was so amazing—building the real bones of web pages!",
+                fullStory: "After getting the hang of coding logic, I jumped into HTML—and HTML was so amazing! Learning how tags create headings, paragraphs, buttons, and links felt like assembling the layers of a real website from scratch.",
+                analogy: "Bakery Analogy: Baking the warm, sturdy sponge layers that hold the entire cake together!"
+            },
+            {
+                id: 2,
+                step: "Ingredient #3",
+                title: "CSS",
+                shortTag: "Style & Frosting",
+                icon: "🎨",
+                accentBg: "bg-blue-100",
+                accentText: "text-blue-700",
+                borderClass: "border-blue-300",
+                summary: "Styled pages with colors, layouts, and sweet aesthetics—making everything look awesome!",
+                fullStory: "Before I knew it, I went into CSS! CSS let me add colors, fonts, rounded corners, and visual beauty to my HTML pages. Turning plain pages into vibrant, colorful experiences was so exciting.",
+                analogy: "Bakery Analogy: Spreading smooth strawberry frosting, pastel colors, and decorative swirls!"
+            },
+            {
+                id: 3,
+                step: "Ingredient #4",
+                title: "JavaScript",
+                shortTag: "Interactive Magic",
+                icon: "⚡",
+                accentBg: "bg-yellow-100",
+                accentText: "text-amber-700",
+                borderClass: "border-amber-300",
+                summary: "Brought websites to life with clicks, logic, and dynamic features—it was so amazing!",
+                fullStory: "Then I went to JavaScript, and it was so amazing! Suddenly, buttons could react, things could move, and my creations became truly interactive. It felt like giving my websites a brain and energy.",
+                analogy: "Bakery Analogy: Lighting the sparkling birthday candles and watching everyone smile!"
+            },
+            {
+                id: 4,
+                step: "Ingredient #5",
+                title: "Code Vibe Coding & App Creator",
+                shortTag: "Building Full Apps",
+                icon: "🚀",
+                accentBg: "bg-strawberryLight",
+                accentText: "text-strawberry",
+                borderClass: "border-strawberry",
+                summary: "Built full creations like Internal Cuisine and explored creative app development!",
+                fullStory: "I also went to Code Vibe Coding and App Creator, and it was so amazing! I got to do so many things, combine everything I learned, and build full projects like a Step Tracker and an Essential App Picker. Having the opportunity to create real apps is such a great feeling!",
+                analogy: "Bakery Analogy: Opening my very own pastry shop and sharing signature cakes with the world!"
+            }
+        ];
+
+        let activeMilestoneIndex = 0;
+
+        // Render Milestone Cards
+        function renderMilestones() {
+            const grid = document.getElementById('milestone-grid');
+            grid.innerHTML = '';
+
+            milestones.forEach((m, index) => {
+                const isSelected = index === activeMilestoneIndex;
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-5 transition-all cursor-pointer border-2 flex flex-col justify-between ${
+                    isSelected 
+                    ? `bg-white ${m.borderClass} shadow-bakery-hover scale-[1.02]` 
+                    : 'bg-white/85 border-transparent hover:border-strawberry/40 shadow-bakery hover:-translate-y-1'
+                }`;
+                card.onclick = () => selectMilestone(index);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full ${m.accentBg} ${m.accentText} font-display font-bold text-xs">
+                                ${m.step}
+                            </span>
+                            <span class="text-2xl">${m.icon}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-chocolate mb-1.5">${m.title}</h3>
+                        <p class="text-xs sm:text-sm text-cocoa leading-relaxed">${m.summary}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-cream flex items-center justify-between">
+                        <span class="text-xs font-bold ${isSelected ? 'text-strawberry' : 'text-cocoa'}">
+                            ${isSelected ? '✨ Currently Viewing' : 'Tap to read story'}
+                        </span>
+                        <span class="text-xs font-extrabold text-chocolate">→</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectMilestone(index) {
+            activeMilestoneIndex = index;
+            const m = milestones[index];
+
+            document.getElementById('spot-icon').textContent = m.icon;
+            document.getElementById('spot-step').textContent = `${m.step} • ${m.shortTag}`;
+            document.getElementById('spot-title').textContent = m.title;
+            document.getElementById('spot-badge').textContent = `${m.shortTag} ✨`;
+            document.getElementById('spot-desc').textContent = m.fullStory;
+            document.getElementById('spot-takeaway').textContent = m.analogy;
+
+            renderMilestones();
+            playChime(index % 2 === 0 ? 'E5' : 'G5');
+        }
+
+        function nextMilestone() {
+            const nextIdx = (activeMilestoneIndex + 1) % milestones.length;
+            selectMilestone(nextIdx);
+        }
+
+        // --- 2. HERO CAKE COUNTER & CELEBRATION ---
+        let cakesBaked = 1;
+        function bakeHeroCake() {
+            cakesBaked++;
+            document.getElementById('cakes-baked-count').textContent = cakesBaked;
+            triggerConfetti('🧁', `Cake #${cakesBaked} Baked!`, 'Fresh from the Internal Cuisine oven!');
+        }
+
+        // --- 3. INTERNAL CUISINE URL CUSTOMIZER & TASTE TEST ---
+        function toggleLinkEditor() {
+            const drawer = document.getElementById('url-editor-drawer');
+            drawer.classList.toggle('hidden');
+            playChime('D5');
+        }
+
+        function saveCustomUrl() {
+            const input = document.getElementById('custom-ic-url');
+            let urlVal = input.value.trim();
+            if (!urlVal) {
+                showToast('⚠️', 'Oops!', 'Please paste a valid link first.');
+                return;
+            }
+            if (!urlVal.startsWith('http://') && !urlVal.startsWith('https://')) {
+                urlVal = 'https://' + urlVal;
+            }
+            const linkBtn = document.getElementById('ic-visit-link');
+            linkBtn.href = urlVal;
+            document.getElementById('url-editor-drawer').classList.add('hidden');
+            triggerConfetti('🔗', 'Link Updated!', 'Your Internal Cuisine button now points to your custom URL!');
+        }
+
+        function tasteDessert(name, desc, emoji) {
+            triggerConfetti(emoji, `Tasting: ${name}`, desc);
+        }
+
+        // --- 4. CUSTOM CAKE DECORATOR STUDIO ---
+        let currentCake = {
+            baseName: 'Vanilla Sponge',
+            frostingName: 'Strawberry Frosting',
+            toppingType: 'sprinkles',
+            toppingName: 'Gold Sprinkles'
+        };
+
+        function setCakeBase(color, name) {
+            document.getElementById('cake-sponge-rect').setAttribute('fill', color);
+            currentCake.baseName = name;
+            updateCakeLabel();
+            playChime('C5');
+        }
+
+        function setCakeFrosting(color, name) {
+            document.getElementById('cake-frosting-path').setAttribute('fill', color);
+            currentCake.frostingName = name;
+            updateCakeLabel();
+            playChime('E5');
+        }
+
+        function setCakeTopping(type, name) {
+            currentCake.toppingType = type;
+            currentCake.toppingName = name;
+            renderCakeToppings(type);
+            updateCakeLabel();
+            playChime('G5');
+        }
+
+        function renderCakeToppings(type) {
+            const group = document.getElementById('cake-toppings-group');
+            group.innerHTML = '';
+
+            if (type === 'sprinkles') {
+                group.innerHTML = `
+                    <rect x="70" y="102" width="8" height="3.5" rx="1.5" fill="#F5B841" transform="rotate(20 70 102)"/>
+                    <rect x="95" y="100" width="8" height="3.5" rx="1.5" fill="#7ED9B8" transform="rotate(-15 95 100)"/>
+                    <rect x="120" y="103" width="8" height="3.5" rx="1.5" fill="#7A9EFF" transform="rotate(30 120 103)"/>
+                    <rect x="145" y="101" width="8" height="3.5" rx="1.5" fill="#F5B841" transform="rotate(-25 145 101)"/>
+                    <rect x="82" y="110" width="8" height="3.5" rx="1.5" fill="#FFFDF7" transform="rotate(10 82 110)"/>
+                    <rect x="132" y="111" width="8" height="3.5" rx="1.5" fill="#FFFDF7" transform="rotate(-10 132 111)"/>
+                `;
+            } else if (type === 'berries') {
+                group.innerHTML = `
+                    <g transform="translate(75, 84)">
+                        <path d="M10 2 Q18 2 16 12 Q10 20 10 20 Q10 20 4 12 Q2 2 10 2 Z" fill="#E11D48"/>
+                        <path d="M5 3 L10 6 L15 3" stroke="#10B981" stroke-width="2.5" fill="none"/>
+                    </g>
+                    <g transform="translate(100, 82)">
+                        <path d="M10 2 Q18 2 16 12 Q10 20 10 20 Q10 20 4 12 Q2 2 10 2 Z" fill="#E11D48"/>
+                        <path d="M5 3 L10 6 L15 3" stroke="#10B981" stroke-width="2.5" fill="none"/>
+                    </g>
+                    <g transform="translate(125, 84)">
+                        <path d="M10 2 Q18 2 16 12 Q10 20 10 20 Q10 20 4 12 Q2 2 10 2 Z" fill="#E11D48"/>
+                        <path d="M5 3 L10 6 L15 3" stroke="#10B981" stroke-width="2.5" fill="none"/>
+                    </g>
+                `;
+            } else if (type === 'candles') {
+                group.innerHTML = `
+                    <rect x="82" y="68" width="7" height="28" rx="3" fill="#7A9EFF"/>
+                    <path d="M85.5 52 Q91 60 85.5 66 Q80 60 85.5 52 Z" fill="#F5B841"/>
+                    <rect x="106.5" y="64" width="7" height="32" rx="3" fill="#FF6B9D"/>
+                    <path d="M110 48 Q115.5 56 110 62 Q104.5 56 110 48 Z" fill="#F5B841"/>
+                    <rect x="131" y="68" width="7" height="28" rx="3" fill="#7ED9B8"/>
+                    <path d="M134.5 52 Q140 60 134.5 66 Q129 60 134.5 52 Z" fill="#F5B841"/>
+                `;
+            }
+        }
+
+        function updateCakeLabel() {
+            document.getElementById('custom-cake-label').textContent = 
+                `${currentCake.baseName} + ${currentCake.frostingName} + ${currentCake.toppingName}`;
+        }
+
+        function serveCustomCake() {
+            triggerConfetti(
+                '🎂', 
+                'Masterpiece Served!', 
+                `You created a ${currentCake.baseName} with ${currentCake.frostingName} & ${currentCake.toppingName}!`
+            );
+        }
+
+        // --- 5. TOAST NOTIFICATION & SWEET CHIME SOUND ---
+        let toastTimeout;
+        function showToast(emoji, title, msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-emoji').textContent = emoji;
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            box.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+                box.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        }
+
+        let soundEnabled = true;
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.textContent = '🔔';
+                btn.querySelector('span:last-child').textContent = 'Chimes: On';
+                playChime('C6');
+            } else {
+                icon.textContent = '🔕';
+                btn.querySelector('span:last-child').textContent = 'Chimes: Off';
+            }
+        }
+
+        function playChime(note = 'C5') {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.2, sustain: 0.05, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -12;
+                synth.triggerAttackRelease(note, '16n');
+            } catch (e) {
+                // Ignore audio context autoplay restrictions silently
+            }
+        }
+
+        // --- 6. SPRINKLE CONFETTI ENGINE ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const sprinkleColors = ['#FF6B9D', '#F5B841', '#7ED9B8', '#7A9EFF', '#FF9EC0', '#FFFFFF'];
+
+        function triggerConfetti(emoji = '🎉', title = 'Sweet!', msg = 'Sprinkling joy!') {
+            showToast(emoji, title, msg);
+            playChime('G5');
+
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 100,
+                    w: 6 + Math.random() * 6,
+                    h: 10 + Math.random() * 8,
+                    color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 3 + Math.random() * 4.5,
+                    angle: Math.random() * Math.PI * 2,
+                    vAngle: (Math.random() - 0.5) * 0.15
+                });
+            }
+
+            if (!animId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.angle += p.vAngle;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                // Rounded pill shape like real bakery sprinkles
+                ctx.beginPath();
+                ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 4);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.y > canvas.height + 30) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            if (particles.length > 0) {
+                animId = requestAnimationFrame(animateConfetti);
+            } else {
+                animId = null;
+            }
+        }
+
+        // Initialize page components on load
+        window.onload = function() {
+            renderMilestones();
+            renderCakeToppings('sprinkles');
+        };
+    </script>
+</body>
+</html>
